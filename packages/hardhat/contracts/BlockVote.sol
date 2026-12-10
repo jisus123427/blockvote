@@ -2,59 +2,89 @@
 pragma solidity ^0.8.19;
 
 contract BlockVote {
-    string private constant QUESTION =
-        unicode"Поддерживаете ли вы развитие децентрализованных технологий?";
+    struct Poll {
+        uint256 id;
+        string question;
+        address creator;
+        uint256 votesFor;
+        uint256 votesAgainst;
+    }
 
-    uint256 private votesFor;
-    uint256 private votesAgainst;
+    Poll[] private polls;
 
-    mapping(address => bool) private voters;
+    mapping(uint256 => mapping(address => bool))
+        private voters;
 
     event VoteCast(
+        uint256 indexed pollId,
         address indexed voter,
         bool support
     );
 
-    function vote(bool support) external {
+    function createPoll(string calldata question) external {
         require(
-            !voters[msg.sender],
+            bytes(question).length > 0,
+            "Question cannot be empty"
+        );
+
+        require(
+            bytes(question).length <= 500,
+            "Question is too long"
+        );
+
+        uint256 pollId = polls.length;
+
+        polls.push(
+            Poll({
+                id: pollId,
+                question: question,
+                creator: msg.sender,
+                votesFor: 0,
+                votesAgainst: 0
+            })
+        );
+    }
+
+    function vote(uint256 pollId, bool support) external {
+        require(
+            pollId < polls.length,
+            "Poll does not exist"
+        );
+
+        require(
+            !voters[pollId][msg.sender],
             "You have already voted"
         );
 
-        voters[msg.sender] = true;
+        voters[pollId][msg.sender] = true;
 
         if (support) {
-            votesFor++;
+            polls[pollId].votesFor++;
         } else {
-            votesAgainst++;
+            polls[pollId].votesAgainst++;
         }
 
-        emit VoteCast(msg.sender, support);
-    }
-
-    function hasVoted(address voter)
-        external
-        view
-        returns (bool)
-    {
-        return voters[voter];
+        emit VoteCast(pollId, msg.sender, support);
     }
 
     function getResults()
         external
         view
-        returns (
-            string memory question,
-            uint256 forVotes,
-            uint256 againstVotes,
-            uint256 totalVotes
-        )
+        returns (Poll[] memory)
     {
-        return (
-            QUESTION,
-            votesFor,
-            votesAgainst,
-            votesFor + votesAgainst
+        return polls;
+    }
+
+    function hasVoted(uint256 pollId, address voter)
+        external
+        view
+        returns (bool)
+    {
+        require(
+            pollId < polls.length,
+            "Poll does not exist"
         );
+
+        return voters[pollId][voter];
     }
 }

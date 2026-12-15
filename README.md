@@ -1,83 +1,174 @@
-# 🏗 Scaffold-ETH 2
+# BlockVote
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+BlockVote — децентрализованное веб-приложение для создания
+голосований и прозрачного учёта голосов с использованием
+блокчейна Ethereum.
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+Проект разработан в рамках учебного курса по технологии блокчейн.
 
-> [!NOTE]
-> 🤖 Scaffold-ETH 2 is AI-ready! It has everything agents need to build on Ethereum. Check `.agents/`, `.claude/`, `.opencode` or `.cursor/` for more info.
+## Функциональные возможности
 
-⚙️ Built using NextJS, RainbowKit, Hardhat, Wagmi, Viem, and Typescript.
+- Подключение криптовалютного кошелька.
+- Создание голосований с произвольным вопросом.
+- Просмотр списка созданных голосований.
+- Голосование за один из вариантов: «За» или «Против».
+- Отображение количества и процентного соотношения голосов.
+- Защита от повторного голосования с одного адреса.
+- Отображение статуса и хеша транзакции.
+- Отображение общей статистики платформы.
+- Поддержка светлой и тёмной темы.
 
-- ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
+## Используемые технологии
 
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
+- Solidity — разработка смарт-контракта.
+- Ethereum — блокчейн-платформа.
+- Hardhat — компиляция, тестирование и развёртывание.
+- Scaffold-ETH 2 — основа децентрализованного приложения.
+- Next.js — пользовательский интерфейс.
+- React и TypeScript — разработка клиентской части.
+- Tailwind CSS и daisyUI — оформление интерфейса.
+- Viem, Wagmi и RainbowKit — взаимодействие с блокчейном
+  и подключение кошелька.
 
-## Requirements
+## Архитектура приложения
 
-Before you begin, you need to install the following tools:
+Приложение состоит из двух основных частей:
 
-- [Node (>= v22.13.0)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
-- [Git](https://git-scm.com/downloads)
+- Смарт-контракт BlockVote, отвечающий за хранение голосований,
+  обработку голосов и проверку ограничений.
+- Веб-интерфейс, обеспечивающий взаимодействие пользователя
+  со смарт-контрактом через криптовалютный кошелёк.
 
-## Quickstart
+Данные голосований хранятся непосредственно в блокчейне.
+Отдельный сервер и внешняя база данных не требуются.
 
-To get started with Scaffold-ETH 2, follow the steps below:
+## Методы смарт-контракта
 
-1. Install dependencies if it was skipped in CLI:
+| Метод | Назначение |
+| --- | --- |
+| createPoll | Создание нового голосования |
+| vote | Отправка голоса |
+| getResults | Получение данных голосований |
+| hasVoted | Проверка участия адреса в голосовании |
 
-```
-cd my-dapp-example
+Событие VoteCast фиксирует факт отправки голоса.
+
+## Безопасность
+
+Смарт-контракт обеспечивает следующие ограничения:
+
+- Запрет создания голосования с пустым вопросом.
+- Ограничение длины вопроса до 500 байт.
+- Запрет голосования по несуществующему вопросу.
+- Запрет повторного голосования с одного адреса
+  по одному вопросу.
+
+## Структура проекта
+
+- packages/hardhat/contracts — смарт-контракт.
+- packages/hardhat/test — автоматические тесты.
+- packages/hardhat/deploy — сценарий развёртывания.
+- packages/nextjs/app — страницы приложения.
+- packages/nextjs/components — компоненты интерфейса.
+- packages/nextjs/contracts — данные развёрнутых контрактов.
+
+## Установка и запуск
+
+### Требования
+
+- Node.js 22
+- Yarn
+- Git
+- Криптовалютный кошелёк, например Rabby Wallet.
+
+### Установка зависимостей
+
+```bash
+git clone https://github.com/jisus123427/blockvote.git
+cd blockvote
+corepack enable
 yarn install
 ```
 
-2. Run a local network in the first terminal:
+### Запуск локальной сети
 
-```
+В первом терминале:
+
+```bash
 yarn chain
 ```
 
-This command starts a local Ethereum network using Hardhat. The network runs on your local machine and can be used for testing and development. You can customize the network configuration in `packages/hardhat/hardhat.config.ts`.
+### Развёртывание смарт-контракта
 
-3. On a second terminal, deploy the test contract:
+Во втором терминале:
 
-```
+```bash
 yarn deploy
 ```
 
-This command deploys a test smart contract to the local network. The contract is located in `packages/hardhat/contracts` and can be modified to suit your needs. The `yarn deploy` command uses the deploy script located in `packages/hardhat/deploy` to deploy the contract to the network. You can also customize the deploy script.
+### Запуск веб-приложения
 
-4. On a third terminal, start your NextJS app:
+В третьем терминале:
 
-```
+```bash
 yarn start
 ```
 
-Visit your app on: `http://localhost:3000`. You can interact with your smart contract using the `Debug Contracts` page. You can tweak the app config in `packages/nextjs/scaffold.config.ts`.
+Приложение будет доступно по адресу:
 
-Run smart contract test with `yarn hardhat:test`
+http://localhost:3000
 
-- Edit your smart contracts in `packages/hardhat/contracts`
-- Edit your frontend homepage at `packages/nextjs/app/page.tsx`. For guidance on [routing](https://nextjs.org/docs/app/building-your-application/routing/defining-routes) and configuring [pages/layouts](https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts) checkout the Next.js documentation.
-- Edit your deployment scripts in `packages/hardhat/deploy`
+### Настройки локальной сети
 
+- Название: Hardhat
+- RPC URL: http://127.0.0.1:8545
+- Chain ID: 31337
+- Валюта: ETH
 
-## Documentation
+Для получения тестовых средств можно воспользоваться
+встроенным Faucet.
 
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
+При перезапуске локальной сети данные голосований могут
+быть потеряны. После запуска новой сети необходимо
+повторно развернуть смарт-контракт.
 
-To know more about its features, check out our [website](https://scaffoldeth.io).
+## Тестирование
 
-## Contributing to Scaffold-ETH 2
+Запуск автоматических тестов:
 
-We welcome contributions to Scaffold-ETH 2!
+```bash
+yarn test
+```
 
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+Реализовано 10 автоматических тестов, проверяющих создание
+голосований, учёт голосов, генерацию события VoteCast
+и соблюдение ограничений безопасности.
+
+Все 10 тестов успешно пройдены.
+
+## Проверка качества кода
+
+```bash
+yarn compile
+yarn next:check-types
+yarn next:lint
+yarn next:build
+```
+
+Компиляция смарт-контракта, проверка TypeScript,
+ESLint и production-сборка выполнены успешно.
+
+## Ограничения проекта
+
+BlockVote является учебным прототипом, развёрнутым
+в локальной сети Hardhat.
+
+Ограничение повторного голосования применяется к адресу
+кошелька, а не к личности пользователя. Один человек
+может владеть несколькими адресами.
+
+## Автор
+
+Евгений Шевелев, 2026.
+
+Учебный проект.

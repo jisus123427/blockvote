@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { VoteActions } from "./_components/VoteActions";
 import type { NextPage } from "next";
 import { ChartBarIcon, ClipboardDocumentListIcon, PlusCircleIcon, UserCircleIcon } from "@heroicons/react/24/outline";
 import { useScaffoldReadContract } from "~~/hooks/scaffold-eth";
@@ -146,6 +147,14 @@ const PollsPage: NextPage = () => {
                       <div className="mt-5 border-t border-base-300 pt-4 text-sm opacity-70">
                         Всего голосов: {total.toString()}
                       </div>
+
+                      <VoteActions
+                        key={`${poll.id}`}
+                        pollId={poll.id}
+                        onVoteSuccess={() => {
+                          void refetch();
+                        }}
+                      />
                     </div>
                   </article>
                 );
